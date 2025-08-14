@@ -1,0 +1,69 @@
+version: "3.9"
+services:
+  api:
+    build: .
+    command: uvicorn src.core.server:app --host 0.0.0.0 --port 8080 --reload
+    env_file: .env
+    volumes:
+      - .:/app
+    ports:
+      - "8080:8080"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  poller:
+    build: .
+    command: python -m src.core.poller
+    env_file: .env
+    volumes:
+      - .:/app
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: python -m src.core.worker
+    env_file: .env
+    volumes:
+      - .:/app
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  deep_research_monitor:
+    build: .
+    command: python -m src.monitoring.deep_research_monitor
+    env_file: .env
+    volumes:
+      - .:/app
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  email_summarizer:
+    build: .
+    command: python -m src.monitoring.email_summarizer
+    env_file: .env
+    volumes:
+      - .:/app
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  monthly_report:
+    build: .
+    command: python -m src.monitoring.monthly_report
+    env_file: .env
+    volumes:
+      - .:/app
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
